@@ -1,0 +1,22 @@
+{
+	"id": "bases-budget-ledger",
+	"name": "Bases Budget Ledger",
+	"version": "1.0.0",
+	"changes": [
+		"Initial release of Bases Budget Ledger with Bases .base filtering, category caps and variance bars."
+	],
+	"tip": "Run Open budget ledger workbench from the command palette to inspect category caps, variance bars, multi-currency totals, and upcoming recurring bills.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Budget Ledger is part of the NoteMods collection of focused local-first tools. Thank you for trying it in your vault.",
+	"related": [
+		{
+			"id": "bases-chart-dashboard",
+			"name": "Bases Chart Dashboard",
+			"blurb": "Render live local SVG KPI cards, sparklines, bar charts, and sprint burndown charts from Bases views."
+		},
+		{
+			"id": "bases-crm-pipeline",
+			"name": "Bases CRM Pipeline",
+			"blurb": "Track deal stages, weighted revenue rollups, and overdue follow-ups over Obsidian Bases files."
+		}
+	]
+}
