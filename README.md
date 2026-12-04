@@ -102,7 +102,7 @@ The RFC-4180 CSV includes `date`, `title`, `vendor`, `category`, `type`, `origin
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $15 founding tier is closed. The current Tier 2 price is $29 once on [GitHub Sponsors one-time tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565), before the next tier moves to $49 and the final tier reaches $79. You can also choose the [$9 a month tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564).
+One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $29 founding tier is closed. The current Tier 2 price is $29 once on [GitHub Sponsors one-time tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565), before the next tier moves to $49 and the final tier reaches $79. You can also choose the [$9 a month tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564).
 
 | Plan | Price | Included |
 | --- | --- | --- |
