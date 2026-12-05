@@ -196,10 +196,42 @@ export function parseNumericAmount(raw: unknown): number | null {
 		return raw;
 	}
 	if (typeof raw === 'string') {
-		const cleaned = raw.trim().replace(/[$,€£¥\s]/g, '').replace(/,/g, '');
-		if (!cleaned) return null;
-		const parsed = Number(cleaned);
-		return Number.isFinite(parsed) ? parsed : null;
+		let s = raw.trim();
+		if (!s) return null;
+		let isAccountingNegative = false;
+		if (s.startsWith('(') && s.endsWith(')') && s.length > 2) {
+			isAccountingNegative = true;
+			s = s.slice(1, -1).trim();
+		}
+		// Strip common currency symbols and ISO currency codes at start or end
+		s = s
+			.replace(/^(?:USD|EUR|GBP|CAD|AUD|PLN|JPY|CHF|zł|kr)\s*/i, '')
+			.replace(/\s*(?:USD|EUR|GBP|CAD|AUD|PLN|JPY|CHF|zł|kr)$/i, '')
+			.replace(/[$€£¥\s]/g, '');
+		if (!s) return null;
+
+		const hasComma = s.includes(',');
+		const hasDot = s.includes('.');
+		if (hasComma && hasDot) {
+			// Whichever separator appears last is the decimal separator
+			if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+				s = s.replace(/\./g, '').replace(',', '.');
+			} else {
+				s = s.replace(/,/g, '');
+			}
+		} else if (hasComma) {
+			// Single comma followed by 1 or 2 digits is a European decimal comma (e.g. 49,99)
+			const parts = s.split(',');
+			if (parts.length === 2 && /^\d{1,2}$/.test(parts[1] ?? '')) {
+				s = `${parts[0]}.${parts[1]}`;
+			} else {
+				s = s.replace(/,/g, '');
+			}
+		}
+
+		const parsed = Number(s);
+		if (!Number.isFinite(parsed)) return null;
+		return isAccountingNegative ? -Math.abs(parsed) : parsed;
 	}
 	return null;
 }

@@ -414,4 +414,29 @@ category_property: bucket
 		expect(report.markdownSummary).toContain('# Budget ledger summary (USD)');
 		expect(report.markdownSummary).toContain('| Office | $1200.00 | $1500.00 | $300.00 | 80.0% | warning |');
 	});
+
+	it('parses accounting parentheses, European decimal commas, and currency suffixes accurately', () => {
+		expect(parseNumericAmount('($120.50)')).toBe(-120.5);
+		expect(parseNumericAmount('49,99 €')).toBe(49.99);
+		expect(parseNumericAmount('1.234,56 PLN')).toBe(1234.56);
+		expect(parseNumericAmount('1,234.56 USD')).toBe(1234.56);
+		expect(parseNumericAmount('1,200')).toBe(1200);
+		expect(parseNumericAmount('85,5 zł')).toBe(85.5);
+
+		const report = buildBudgetLedgerReport({
+			records: [
+				makeNote('EU-Hosting', {
+					date: '2026-12-02',
+					amount: '49,99 EUR',
+					currency: 'EUR',
+					category: 'Cloud',
+					type: 'expense',
+				}),
+			],
+			baseCurrency: 'USD',
+			currencyRates: { USD: 1, EUR: 1.1 },
+			referenceDateIso: '2026-12-02',
+		});
+		expect(report.totalExpense).toBe(54.99);
+	});
 });
