@@ -1,6 +1,6 @@
 {
   "name": "bases-budget-ledger",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Personal and indie-business budget and expense ledger over Bases files with category caps, multi-currency conversion, recurring bills, variance bars, and tax-ready CSV export.",
   "main": "main.js",

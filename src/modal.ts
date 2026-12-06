@@ -19,7 +19,10 @@ export function renderBudgetLedgerReport(
 	showMonthlyRollup = false,
 ): void {
 	const cur = report.currencySymbol;
-	const kpiGrid = parent.createDiv({ cls: 'bbl-kpi-grid' });
+	const kpiGrid = parent.createDiv({
+		cls: 'bbl-kpi-grid',
+		attr: { role: 'region', 'aria-label': 'Budget ledger summary' },
+	});
 	const kpis: Array<[string, string]> = [
 		['Income', `${cur}${report.totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
 		['Expenses', `${cur}${report.totalExpense.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
@@ -38,6 +41,7 @@ export function renderBudgetLedgerReport(
 		parent.createDiv({
 			text: `Showing ${report.scannedEntries} of ${report.totalMatchingEntries} matching entries (Free cap ${FREE_MAX_ENTRIES}).`,
 			cls: 'bbl-banner',
+			attr: { role: 'status' },
 		});
 	}
 
@@ -45,6 +49,7 @@ export function renderBudgetLedgerReport(
 		parent.createDiv({
 			text: `Unconfigured currencies defaulted to 1.0 rate: ${report.unknownCurrencies.join(', ')}`,
 			cls: 'bbl-banner',
+			attr: { role: 'status' },
 		});
 	}
 
@@ -63,7 +68,16 @@ export function renderBudgetLedgerReport(
 					: `${cur}${cat.spent.toFixed(2)} (uncapped)`;
 			head.createSpan({ text: rightText, cls: `bbl-badge bbl-status-${cat.status}` });
 
-			const track = row.createDiv({ cls: 'bbl-bar-track' });
+			const track = row.createDiv({
+				cls: 'bbl-bar-track',
+				attr: {
+					role: 'progressbar',
+					'aria-label': `${cat.category} budget usage`,
+					'aria-valuemin': '0',
+					'aria-valuemax': '100',
+					'aria-valuenow': String(Math.round(cat.barWidthPct)),
+				},
+			});
 			const fill = track.createDiv({ cls: `bbl-bar-fill bbl-bar-${cat.status}` });
 			fill.style.width = `${cat.barWidthPct}%`;
 		}
@@ -89,7 +103,16 @@ export function renderBudgetLedgerReport(
 			const row = billList.createDiv({ cls: 'bbl-bill-row' });
 			const titleEl = row.createSpan({ text: `${bill.vendor} (${bill.cadence})`, cls: 'bbl-bill-title' });
 			if (callbacks?.onOpenNote) {
+				titleEl.setAttr('role', 'button');
+				titleEl.setAttr('tabindex', '0');
+				titleEl.setAttr('aria-label', `Open bill note ${bill.vendor}`);
 				titleEl.addEventListener('click', () => callbacks.onOpenNote?.(bill.path));
+				titleEl.addEventListener('keydown', (evt) => {
+					if (evt.key === 'Enter' || evt.key === ' ') {
+						evt.preventDefault();
+						callbacks.onOpenNote?.(bill.path);
+					}
+				});
 			}
 			row.createSpan({ text: `${cur}${bill.baseAmount.toFixed(2)}`, cls: 'bbl-badge' });
 			row.createSpan({
@@ -147,9 +170,17 @@ export class BasesBudgetLedgerModal extends Modal {
 		const header = contentEl.createDiv({ cls: 'bbl-header' });
 		header.createEl('h3', { text: 'Bases Budget Ledger' });
 
-		const actions = header.createDiv({ cls: 'bbl-actions' });
+		const actions = header.createDiv({
+			cls: 'bbl-actions',
+			attr: { role: 'toolbar', 'aria-label': 'Budget ledger actions' },
+		});
 		const rollupBtn = actions.createEl('button', {
 			text: this.showMonthlyRollup ? 'Hide monthly rollup' : 'Monthly rollup (Pro)',
+			attr: {
+				type: 'button',
+				'aria-pressed': String(this.showMonthlyRollup),
+				'aria-label': 'Toggle monthly income and expense rollup',
+			},
 		});
 		rollupBtn.addEventListener('click', () => {
 			if (!this.showMonthlyRollup && !isPro()) {
@@ -160,17 +191,30 @@ export class BasesBudgetLedgerModal extends Modal {
 			void this.render();
 		});
 
-		const copyBtn = actions.createEl('button', { text: 'Copy Markdown summary' });
+		const copyBtn = actions.createEl('button', {
+			text: 'Copy Markdown summary',
+			attr: { type: 'button', 'aria-label': 'Copy budget ledger Markdown summary' },
+		});
 		copyBtn.addEventListener('click', () => {
 			void this.plugin.copyCurrentLedgerMarkdown();
 		});
 
-		const exportBtn = actions.createEl('button', { text: 'Export tax CSV (Pro)' });
+		const exportBtn = actions.createEl('button', {
+			text: 'Export tax CSV (Pro)',
+			attr: { type: 'button', 'aria-label': 'Export tax-ready CSV and monthly rollup to vault' },
+		});
 		exportBtn.addEventListener('click', () => {
 			void this.plugin.runAndExportLedger();
 		});
 
+		const statusEl = contentEl.createDiv({
+			cls: 'bbl-status',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 		const report = await this.plugin.evaluateCurrentVault();
+		statusEl.setText(
+			`Loaded ${report.scannedEntries} ${report.scannedEntries === 1 ? 'entry' : 'entries'} across ${report.categories.length} ${report.categories.length === 1 ? 'category' : 'categories'}.`,
+		);
 		renderBudgetLedgerReport(
 			contentEl,
 			report,

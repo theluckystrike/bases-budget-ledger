@@ -137,6 +137,11 @@ export default class BasesBudgetLedgerPlugin extends Plugin {
 	openWhatPro(): void {
 		const modal = openWhatPro(this.app, this.pro, this.manifest.id, this.manifest.name);
 		this.openModals.add(modal);
+		const origOnClose = modal.onClose.bind(modal);
+		modal.onClose = () => {
+			this.openModals.delete(modal);
+			origOnClose();
+		};
 	}
 
 	openLedgerModal(): void {
@@ -147,7 +152,11 @@ export default class BasesBudgetLedgerPlugin extends Plugin {
 	private async getActiveBaseYaml(): Promise<string | undefined> {
 		const active = this.app.workspace.getActiveFile();
 		if (active && active.extension === 'base') {
-			return await this.app.vault.cachedRead(active);
+			try {
+				return await this.app.vault.cachedRead(active);
+			} catch {
+				return undefined;
+			}
 		}
 		return undefined;
 	}
@@ -235,8 +244,15 @@ export default class BasesBudgetLedgerPlugin extends Plugin {
 
 	async copyCurrentLedgerMarkdown(): Promise<void> {
 		const report = await this.evaluateCurrentVault();
-		await navigator.clipboard.writeText(report.markdownSummary);
-		new Notice(`Copied budget ledger summary (${report.scannedEntries} entries).`);
+		try {
+			if (!navigator.clipboard?.writeText) {
+				throw new Error('Clipboard API unavailable');
+			}
+			await navigator.clipboard.writeText(report.markdownSummary);
+			new Notice(`Copied budget ledger summary (${report.scannedEntries} entries).`);
+		} catch {
+			new Notice('Could not copy budget ledger summary to clipboard.');
+		}
 	}
 
 	async runAndExportLedger(): Promise<void> {
